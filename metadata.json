@@ -1,0 +1,6 @@
+{
+  "name": "Deepak DS — Cinematic 3D Portfolio & Automation Suite",
+  "description": "Cinematic 3D portfolio for Deepak DS (Full-Stack & AI/ML) featuring interactive WebGL/Canvas graphics, Python web automation script studio, photo enhancer, resume project manager, and offline sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
