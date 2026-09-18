@@ -161,6 +161,31 @@ export const ProjectShowcase3D: React.FC<ProjectShowcase3DProps> = ({ projects, 
         </div>
       </div>
 
+      {/* Live AI Application */}
+      <div className="mt-8 p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-[#101528] via-[#0a0d17] to-[#070912] border border-cyan-400/25 shadow-[0_0_45px_rgba(34,211,238,0.10)]">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+          <div>
+            <div className="flex items-center gap-2 text-xs font-mono text-cyan-300 uppercase tracking-widest font-bold mb-2">
+              <Activity className="w-4 h-4" />
+              <span>Live AI Application</span>
+            </div>
+            <h4 className="text-xl sm:text-2xl font-bold text-white mb-2">AI Studio Application</h4>
+            <p className="text-xs sm:text-sm text-white/65 max-w-2xl">
+              Explore the deployed AI application directly from this portfolio. The live app opens in a separate tab so recruiters can test it without leaving the portfolio.
+            </p>
+          </div>
+          <a
+            href="https://ais-pre-4nwldl66q6nhsvgm4os7aw-803115884668.asia-east1.run.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => sound.playClick()}
+            className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-cyan-300 hover:bg-cyan-200 text-black font-mono font-bold text-xs sm:text-sm transition-all whitespace-nowrap shadow-[0_0_25px_rgba(34,211,238,0.25)]"
+          >
+            Launch Live AI App <ExternalLink className="w-4 h-4" />
+          </a>
+        </div>
+      </div>
+
       {/* Project Detail Modal */}
       {selectedProject && (
         <div
