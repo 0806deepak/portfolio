@@ -84,8 +84,35 @@ export interface Collaborator {
   lastActive: string;
 }
 
-export interface ScriptExecutionLog {
-  timestamp: string;
-  level: 'info' | 'success' | 'warn' | 'error';
-  message: string;
+export type HorizonThemeId = 'golden_4k' | 'alpine_dawn' | 'azure_highland' | 'celestial_night';
+export type CastingScale = 'high' | 'cinematic' | 'subtle';
+export type CloudMotionSpeed = 'calm' | 'realistic' | 'swift' | 'paused';
+
+export interface HorizonPreset {
+  id: HorizonThemeId;
+  name: string;
+  tagline: string;
+  description: string;
+  image: string;
+  fallbackImage: string;
+  sunPosition: { x: number; y: number }; // percentage from left/top
+  castingRaysColor: string;
+  castingGlowColor: string;
+  accentColor: string;
+  accentGlow: string;
+  accentName: string;
+  navBorder: string;
+  cardBg: string;
+  // Light theme tokens tailored to applied background
+  lightAtmosphereGradient: string;
+  lightCardBg: string;
+  lightBadgeBg: string;
+  lightBadgeText: string;
+  lightButtonGradient: string;
+  lightSectionBorder: string;
+  lightHighlightColor: string;
 }
+
+// Backward compatibility alias
+export type ClimateThemeId = HorizonThemeId;
+export type RegionalWeatherPreset = HorizonPreset;

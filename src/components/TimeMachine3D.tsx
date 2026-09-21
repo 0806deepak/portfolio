@@ -1,45 +1,54 @@
 import React, { useState } from 'react';
 import { TIMELINE_DATA } from '../data/resumeData';
+import { HorizonPreset } from '../types';
 import { sound } from '../utils/audio';
-import { MapPin, Calendar, CheckCircle2, ChevronRight, Award } from 'lucide-react';
+import { MapPin, Calendar, CheckCircle2, ChevronRight, Award, Compass } from 'lucide-react';
 
-export const TimeMachine3D: React.FC = () => {
+interface TimeMachine3DProps {
+  currentTheme?: HorizonPreset;
+}
+
+export const TimeMachine3D: React.FC<TimeMachine3DProps> = ({ currentTheme }) => {
   const [selectedYear, setSelectedYear] = useState<number>(2024);
 
   const activeData = TIMELINE_DATA.find((t) => t.year === selectedYear) || TIMELINE_DATA[3];
+  const accentColor = currentTheme?.accentColor || '#d97706';
 
   return (
-    <section className="relative py-16 sm:py-24 bg-[#07080d] border-b border-white/10 overflow-hidden">
-      {/* Background Radial Glow Spotlight */}
+    <section id="timeline" className="relative py-16 sm:py-24 bg-white/75 backdrop-blur-xl border-b border-slate-200/80 overflow-hidden text-left">
+      {/* Background Soft Accent Spotlight */}
       <div
-        className="absolute top-0 right-1/4 w-[50vw] h-[50vh] pointer-events-none blur-[120px] transition-all duration-700 opacity-25"
+        className="absolute top-0 right-1/4 w-[50vw] h-[50vh] pointer-events-none blur-[140px] transition-all duration-700 opacity-15"
         style={{ background: activeData.glowColor }}
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10">
-        {/* Section Header with Cinematic Typography */}
+        {/* Section Header with Light-Theme High Contrast Typography */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 sm:mb-16 gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-mono tracking-[0.25em] text-[#8b7bff] uppercase font-bold mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8b7bff]" />
+            <div
+              className="flex items-center gap-2 text-xs font-mono tracking-[0.25em] uppercase font-bold mb-2"
+              style={{ color: accentColor }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: accentColor }} />
               <span>Scene 03 · Continuum</span>
             </div>
             <h2
-              className="text-4xl sm:text-6xl font-black text-white uppercase tracking-tight"
+              className="text-4xl sm:text-6xl font-black text-slate-900 uppercase tracking-tight"
               style={{ fontFamily: "'Anton', sans-serif" }}
             >
               A JOURNEY THROUGH TIME
             </h2>
           </div>
-          <p className="text-sm font-mono text-white/50 max-w-md">
+          <p className="text-sm font-mono text-slate-600 max-w-md">
             Click any milestone from 2021 to 2026 to inspect the evolution from physical manufacturing mechanics to cutting-edge artificial intelligence.
           </p>
         </div>
 
-        {/* Interactive Year Selector Rail (Inspired by Scene 3 Clock Arc) */}
+        {/* Interactive Year Selector Rail */}
         <div className="relative mb-12">
-          {/* Connecting Laser Rail Line */}
-          <div className="absolute top-1/2 left-0 right-0 h-[2px] -translate-y-1/2 bg-gradient-to-r from-white/10 via-[#8b7bff]/40 to-white/10" />
+          {/* Connecting Rail Line */}
+          <div className="absolute top-1/2 left-0 right-0 h-[2px] -translate-y-1/2 bg-slate-200" />
 
           {/* Year Buttons Grid */}
           <div className="relative grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
@@ -54,14 +63,18 @@ export const TimeMachine3D: React.FC = () => {
                   }}
                   className={`group relative flex flex-col items-center p-3 sm:p-4 rounded-2xl border transition-all duration-300 text-center cursor-pointer ${
                     isSelected
-                      ? 'bg-[#121626] border-[#8b7bff] shadow-[0_0_30px_rgba(139,123,255,0.35)] scale-105 z-10'
-                      : 'bg-[#090b12]/80 border-white/10 hover:border-white/30 hover:bg-white/5'
+                      ? 'bg-white shadow-md scale-105 z-10'
+                      : 'bg-white/80 border-slate-200/90 hover:border-slate-300 hover:bg-white text-slate-600 shadow-2xs'
                   }`}
+                  style={{
+                    borderColor: isSelected ? t.glowColor : undefined,
+                    borderWidth: isSelected ? '2px' : '1px',
+                  }}
                 >
                   {/* Glowing Node Dot */}
                   <span
                     className={`w-3 h-3 rounded-full mb-2 transition-all duration-300 ${
-                      isSelected ? 'ring-4 ring-[#8b7bff]/30' : 'opacity-40 group-hover:opacity-80'
+                      isSelected ? 'ring-4 ring-offset-2' : 'opacity-50 group-hover:opacity-100'
                     }`}
                     style={{ backgroundColor: t.glowColor }}
                   />
@@ -69,7 +82,7 @@ export const TimeMachine3D: React.FC = () => {
                   {/* Year Label */}
                   <span
                     className={`text-2xl sm:text-3xl font-black tracking-wider font-mono ${
-                      isSelected ? 'text-white' : 'text-white/60 group-hover:text-white'
+                      isSelected ? 'text-slate-900' : 'text-slate-500 group-hover:text-slate-900'
                     }`}
                     style={{ fontFamily: "'Anton', sans-serif" }}
                   >
@@ -77,7 +90,7 @@ export const TimeMachine3D: React.FC = () => {
                   </span>
 
                   {/* Micro Phase Title */}
-                  <span className="text-[10px] sm:text-[11px] font-mono text-white/50 truncate w-full mt-1">
+                  <span className="text-[10px] sm:text-[11px] font-mono text-slate-500 truncate w-full mt-1">
                     {t.role}
                   </span>
                 </button>
@@ -86,11 +99,11 @@ export const TimeMachine3D: React.FC = () => {
           </div>
         </div>
 
-        {/* Selected Milestone Active Spotlight Card */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 rounded-3xl bg-gradient-to-br from-[#0e1220] via-[#090c16] to-[#050608] border border-white/15 shadow-[0_30px_80px_rgba(0,0,0,0.8)] relative overflow-hidden">
-          {/* Accent Glow Band */}
+        {/* Selected Milestone Active Spotlight Card (Crisp Light Aesthetics) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 p-6 sm:p-10 rounded-3xl bg-white/95 border border-slate-200/90 shadow-[0_20px_50px_rgba(0,0,0,0.06)] backdrop-blur-xl relative overflow-hidden">
+          {/* Accent Indicator Bar */}
           <div
-            className="absolute top-0 left-0 w-2 h-full"
+            className="absolute top-0 left-0 w-2.5 h-full"
             style={{ backgroundColor: activeData.glowColor }}
           />
 
@@ -99,46 +112,53 @@ export const TimeMachine3D: React.FC = () => {
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-3">
                 <span
-                  className="px-3 py-1 rounded-full text-xs font-mono font-bold text-white border"
-                  style={{ borderColor: `${activeData.glowColor}66`, backgroundColor: `${activeData.glowColor}22` }}
+                  className="px-3 py-1 rounded-full text-xs font-mono font-bold border"
+                  style={{
+                    borderColor: `${activeData.glowColor}55`,
+                    backgroundColor: `${activeData.glowColor}15`,
+                    color: activeData.glowColor,
+                  }}
                 >
                   {activeData.phase}
                 </span>
-                <span className="flex items-center gap-1 text-xs font-mono text-white/50">
+                <span className="flex items-center gap-1 text-xs font-mono text-slate-500">
                   <Calendar className="w-3.5 h-3.5" />
                   <span>Year {activeData.year}</span>
                 </span>
-                <span className="flex items-center gap-1 text-xs font-mono text-white/50">
+                <span className="flex items-center gap-1 text-xs font-mono text-slate-500">
                   <MapPin className="w-3.5 h-3.5" />
                   <span>{activeData.location}</span>
                 </span>
               </div>
 
-              <h3 className="text-2xl sm:text-3xl font-bold text-white font-sans mb-1">
+              <h3 className="text-2xl sm:text-3xl font-bold text-slate-900 font-sans mb-1">
                 {activeData.title}
               </h3>
-              <div className="text-sm font-mono text-[#8b7bff] font-medium mb-4">
+              <div
+                className="text-sm font-mono font-semibold mb-4"
+                style={{ color: accentColor }}
+              >
                 {activeData.organization} · {activeData.role}
               </div>
 
-              <p className="text-sm sm:text-base text-white/75 leading-relaxed font-sans">
+              <p className="text-sm sm:text-base text-slate-700 leading-relaxed font-sans">
                 {activeData.summary}
               </p>
             </div>
 
             {/* Core Competencies Acquired */}
             <div>
-              <div className="text-xs font-mono uppercase tracking-widest text-white/40 mb-3 flex items-center gap-2">
-                <Award className="w-3.5 h-3.5 text-[#8b7bff]" />
+              <div className="text-xs font-mono uppercase tracking-widest text-slate-500 mb-3 flex items-center gap-2 font-semibold">
+                <Award className="w-3.5 h-3.5" style={{ color: accentColor }} />
                 <span>Competencies & Learnings Mastered</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 {activeData.learnings.map((item) => (
                   <div
                     key={item}
-                    className="flex items-center gap-2 p-2.5 rounded-xl bg-white/5 border border-white/5 text-xs font-mono text-white/90"
+                    className="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-800"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -146,18 +166,20 @@ export const TimeMachine3D: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Technical Blueprint & Perspective Quote */}
-          <div className="lg:col-span-5 flex flex-col justify-between p-6 rounded-2xl bg-[#06080e]/90 border border-white/10 space-y-6">
+          {/* Right: Technical Blueprint & Perspective Card */}
+          <div className="lg:col-span-5 flex flex-col justify-between p-6 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-6">
             <div>
-              <div className="text-xs font-mono text-white/40 uppercase tracking-widest border-b border-white/10 pb-2 mb-4 flex justify-between">
+              <div className="text-xs font-mono text-slate-500 uppercase tracking-widest border-b border-slate-200 pb-2 mb-4 flex justify-between font-semibold">
                 <span>SYSTEM ARCHITECTURE ARCHIVE</span>
-                <span className="text-[#8b7bff]">STATUS: VERIFIED</span>
+                <span className="text-emerald-700 font-bold">STATUS: VERIFIED</span>
               </div>
 
-              <div className="space-y-4">
-                <div className="p-3 rounded-lg bg-white/5 border border-white/5 font-mono text-xs text-white/70">
-                  <div className="text-[#8b7bff] font-bold mb-1">Key Takeaway</div>
-                  <div>
+              <div className="space-y-3.5">
+                <div className="p-3.5 rounded-xl bg-white border border-slate-200 font-mono text-xs text-slate-700 shadow-2xs">
+                  <div className="font-bold mb-1" style={{ color: accentColor }}>
+                    Key Takeaway
+                  </div>
+                  <div className="leading-relaxed">
                     {activeData.year === 2021 && "Established foundational mechanical rigor, blueprints, and precision tolerances."}
                     {activeData.year === 2022 && "Led production teams at Toyota Boshoku; transformed industrial bottlenecks through lean workflows."}
                     {activeData.year === 2023 && "Mastered computer science principles, C, Python, and modern machine learning algorithms."}
@@ -167,18 +189,20 @@ export const TimeMachine3D: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="p-3 rounded-lg bg-white/5 border border-white/5 font-mono text-xs text-white/70">
-                  <div className="text-emerald-400 font-bold mb-1">Engineering Impact</div>
-                  <div>
+                <div className="p-3.5 rounded-xl bg-white border border-slate-200 font-mono text-xs text-slate-700 shadow-2xs">
+                  <div className="text-emerald-700 font-bold mb-1">
+                    Engineering Impact
+                  </div>
+                  <div className="leading-relaxed">
                     Hardware intuition + algorithmic intelligence creates an engineer who understands both the physical machine and the mathematical model.
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-4 border-t border-white/10 text-xs font-mono text-white/50">
+            <div className="flex items-center justify-between pt-4 border-t border-slate-200 text-xs font-mono text-slate-500">
               <span>Deepak DS Career Timeline</span>
-              <span className="text-[#8b7bff] flex items-center gap-1">
+              <span className="font-bold flex items-center gap-1" style={{ color: accentColor }}>
                 <span>Milestone {TIMELINE_DATA.indexOf(activeData) + 1} of 6</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>

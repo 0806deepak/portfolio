@@ -11,11 +11,11 @@ interface PhotoEditorModalProps {
 
 export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvatar, onUpdateAvatar, onClose }) => {
   const [imageSrc, setImageSrc] = useState<string>(currentAvatar);
-  const [brightness, setBrightness] = useState<number>(105);
-  const [contrast, setContrast] = useState<number>(115);
-  const [saturation, setSaturation] = useState<number>(110);
-  const [glowIntensity, setGlowIntensity] = useState<number>(50);
-  const [glowColor, setGlowColor] = useState<string>('#8b7bff');
+  const [brightness, setBrightness] = useState<number>(100);
+  const [contrast, setContrast] = useState<number>(105);
+  const [saturation, setSaturation] = useState<number>(100);
+  const [glowIntensity, setGlowIntensity] = useState<number>(30);
+  const [glowColor, setGlowColor] = useState<string>('#d97706');
   const [targetResolution, setTargetResolution] = useState<'4k' | 'fhd' | 'portrait' | 'avatar'>('portrait');
   const [copiedB64, setCopiedB64] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -68,8 +68,11 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
       const centerShiftX = (res.w - img.width * ratio) / 2;
       const centerShiftY = (res.h - img.height * ratio) / 2;
 
-      ctx.drawImage(img, 0, 0, img.width, img.height, centerShiftX, centerShiftY, img.width * ratio, img.height * ratio);
-      ctx.filter = 'none';
+      ctx.drawImage(
+        img,
+        0, 0, img.width, img.height,
+        centerShiftX, centerShiftY, img.width * ratio, img.height * ratio
+      );
     };
     img.src = imageSrc;
   };
@@ -87,46 +90,44 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
     reader.onload = (event) => {
       if (typeof event.target?.result === 'string') {
         setImageSrc(event.target.result);
-        setStatusMessage(`Loaded ${file.name} (${Math.round(file.size / 1024)} KB)`);
+        setStatusMessage(`Loaded image: ${file.name} (${Math.round(file.size / 1024)} KB)`);
       }
     };
     reader.readAsDataURL(file);
   };
 
-  const exportWebPBase64 = (): string => {
-    const canvas = canvasRef.current;
-    if (!canvas) return '';
-    return canvas.toDataURL('image/webp', 0.92);
-  };
-
   const handleSetLiveAvatar = () => {
-    sound.playClick();
-    const b64 = exportWebPBase64();
-    if (b64) {
-      onUpdateAvatar(b64);
-      sound.playSuccess();
-      setStatusMessage('Applied updated 4K avatar to Live Portfolio Boot Sequence!');
-      setTimeout(() => onClose(), 1200);
-    }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    sound.playSuccess();
+    const dataUrl = canvas.toDataURL('image/png', 0.95);
+    onUpdateAvatar(dataUrl);
+    setStatusMessage('Updated live hero portrait with enhanced output!');
+    setTimeout(() => {
+      onClose();
+    }, 1200);
   };
 
   const handleCopyBase64 = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     sound.playClick();
-    const fullDataUrl = exportWebPBase64();
-    const rawB64 = fullDataUrl.replace(/^data:image\/\w+;base64,/, '');
-    navigator.clipboard.writeText(rawB64);
+    const dataUrl = canvas.toDataURL('image/png', 0.9);
+    navigator.clipboard.writeText(dataUrl);
     setCopiedB64(true);
-    setStatusMessage('Copied raw Base64 string to clipboard! Ready to paste into Python script or figure_b64.txt.');
+    setStatusMessage('Base64 image URI copied to system clipboard!');
     setTimeout(() => setCopiedB64(false), 2500);
   };
 
   const handleEncryptAndSave = async () => {
-    sound.playClick();
+    const canvas = canvasRef.current;
+    if (!canvas) return;
     setIsProcessing(true);
+    setStatusMessage('Encrypting photo into client vault via AES-GCM 256-bit...');
     try {
-      const b64 = exportWebPBase64();
-      const encrypted = await encryptData({ image: b64, res: targetResolution, date: new Date().toISOString() });
-      localStorage.setItem('deepak_encrypted_avatar_vault', JSON.stringify(encrypted));
+      const dataUrl = canvas.toDataURL('image/png', 0.9);
+      const encrypted = await encryptData(dataUrl, 'DEEPAK_PORTFOLIO_VAULT_KEY_2026');
+      localStorage.setItem('deepak_custom_avatar_encrypted', JSON.stringify(encrypted));
       sound.playSuccess();
       setStatusMessage('Encrypted with AES-GCM 256-bit and saved to secure offline local vault!');
     } catch {
@@ -137,22 +138,22 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-lg" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md" onClick={onClose}>
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl p-6 sm:p-8 bg-[#0b0e18] border border-white/20 shadow-2xl text-left"
+        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 shadow-2xl text-left"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10 mb-6">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
           <div className="flex items-center gap-2">
-            <Sliders className="w-5 h-5 text-[#8b7bff]" />
-            <h3 className="text-xl sm:text-2xl font-bold text-white font-sans">
-              4K Photo Enhancer & Web Resizer
+            <Sliders className="w-5 h-5 text-amber-600" />
+            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 font-sans">
+              Photo Enhancer & 4K Web Resizer
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-sm cursor-pointer"
+            className="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 text-sm cursor-pointer transition-colors"
           >
             ✕
           </button>
@@ -160,21 +161,21 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
 
         {/* Status Alert */}
         {statusMessage && (
-          <div className="mb-4 p-3 rounded-xl bg-[#8b7bff]/15 border border-[#8b7bff]/40 text-xs font-mono text-[#c5bcff] flex items-center gap-2 animate-fadeIn">
-            <Sparkles className="w-4 h-4 shrink-0 text-[#8b7bff]" />
+          <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-mono text-amber-900 flex items-center gap-2 animate-fadeIn">
+            <Sparkles className="w-4 h-4 shrink-0 text-amber-600" />
             <span>{statusMessage}</span>
           </div>
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Canvas Preview */}
-          <div className="lg:col-span-6 flex flex-col items-center justify-center rounded-2xl bg-[#040508] border border-white/10 p-4 min-h-[360px] relative overflow-hidden">
+          <div className="lg:col-span-6 flex flex-col items-center justify-center rounded-2xl bg-slate-100 border border-slate-200 p-4 min-h-[360px] relative overflow-hidden">
             <canvas
               ref={canvasRef}
-              className="max-h-[380px] max-w-full object-contain rounded-xl shadow-2xl"
+              className="max-h-[380px] max-w-full object-contain rounded-xl shadow-md border border-slate-200 bg-white"
             />
 
-            <div className="absolute bottom-3 left-3 text-[10px] font-mono text-white/50 bg-black/70 px-2 py-1 rounded">
+            <div className="absolute bottom-3 left-3 text-[10px] font-mono text-slate-700 bg-white/90 px-2 py-1 rounded shadow-xs border border-slate-200">
               {resolutionMap[targetResolution].label}
             </div>
           </div>
@@ -192,16 +193,16 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 flex items-center justify-center gap-2 cursor-pointer transition-colors font-medium"
               >
-                <Upload className="w-4 h-4 text-[#8b7bff]" />
+                <Upload className="w-4 h-4 text-amber-600" />
                 <span>Upload Custom Photo (PNG / JPEG / WebP)</span>
               </button>
             </div>
 
             {/* Resolution Selector */}
             <div>
-              <label className="block text-white/60 mb-1.5">Target Web Resolution Preset:</label>
+              <label className="block text-slate-600 mb-1.5 font-medium">Target Web Resolution Preset:</label>
               <div className="grid grid-cols-2 gap-2">
                 {(['portrait', 'avatar', 'fhd', '4k'] as const).map((r) => (
                   <button
@@ -212,8 +213,8 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
                     }}
                     className={`py-1.5 px-2 rounded-lg border text-[11px] transition-all cursor-pointer ${
                       targetResolution === r
-                        ? 'bg-[#8b7bff]/20 border-[#8b7bff] text-white font-bold'
-                        : 'bg-white/5 border-white/10 text-white/70 hover:text-white'
+                        ? 'bg-slate-900 text-white font-bold border-slate-900 shadow-xs'
+                        : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                     }`}
                   >
                     {r === 'portrait' && 'Portrait (800×1000)'}
@@ -226,11 +227,11 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
             </div>
 
             {/* Enhancement Sliders */}
-            <div className="space-y-3 p-3.5 rounded-xl bg-black/40 border border-white/5">
+            <div className="space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <div>
-                <div className="flex justify-between text-white/70 mb-1">
+                <div className="flex justify-between text-slate-700 mb-1">
                   <span>Exposure / Brightness</span>
-                  <span>{brightness}%</span>
+                  <span className="font-semibold">{brightness}%</span>
                 </div>
                 <input
                   type="range"
@@ -238,14 +239,14 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
                   max="160"
                   value={brightness}
                   onChange={(e) => setBrightness(Number(e.target.value))}
-                  className="w-full accent-[#8b7bff]"
+                  className="w-full accent-amber-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-white/70 mb-1">
+                <div className="flex justify-between text-slate-700 mb-1">
                   <span>Contrast Lift</span>
-                  <span>{contrast}%</span>
+                  <span className="font-semibold">{contrast}%</span>
                 </div>
                 <input
                   type="range"
@@ -253,14 +254,14 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
                   max="160"
                   value={contrast}
                   onChange={(e) => setContrast(Number(e.target.value))}
-                  className="w-full accent-[#8b7bff]"
+                  className="w-full accent-amber-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-white/70 mb-1">
+                <div className="flex justify-between text-slate-700 mb-1">
                   <span>Color Saturation</span>
-                  <span>{saturation}%</span>
+                  <span className="font-semibold">{saturation}%</span>
                 </div>
                 <input
                   type="range"
@@ -268,14 +269,14 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
                   max="180"
                   value={saturation}
                   onChange={(e) => setSaturation(Number(e.target.value))}
-                  className="w-full accent-[#8b7bff]"
+                  className="w-full accent-amber-600"
                 />
               </div>
 
               <div>
-                <div className="flex justify-between text-white/70 mb-1">
-                  <span>Cyber Rim Glow</span>
-                  <span>{glowIntensity}%</span>
+                <div className="flex justify-between text-slate-700 mb-1">
+                  <span>Soft Rim Glow</span>
+                  <span className="font-semibold">{glowIntensity}%</span>
                 </div>
                 <input
                   type="range"
@@ -283,17 +284,17 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
                   max="100"
                   value={glowIntensity}
                   onChange={(e) => setGlowIntensity(Number(e.target.value))}
-                  className="w-full accent-[#8b7bff]"
+                  className="w-full accent-amber-600"
                 />
               </div>
 
               <div className="flex items-center gap-2 pt-1">
-                <span className="text-white/60">Glow Aura Color:</span>
-                {['#8b7bff', '#ff3344', '#38bdf8', '#22c55e'].map((c) => (
+                <span className="text-slate-600">Aura Color:</span>
+                {['#d97706', '#e11d48', '#0284c7', '#7c3aed', '#10b981'].map((c) => (
                   <button
                     key={c}
                     onClick={() => setGlowColor(c)}
-                    className={`w-5 h-5 rounded-full border ${glowColor === c ? 'scale-125 border-white' : 'border-transparent'}`}
+                    className={`w-5 h-5 rounded-full border ${glowColor === c ? 'scale-125 border-slate-900 ring-2 ring-slate-400' : 'border-transparent'}`}
                     style={{ backgroundColor: c }}
                   />
                 ))}
@@ -304,27 +305,27 @@ export const PhotoEditorModal: React.FC<PhotoEditorModalProps> = ({ currentAvata
             <div className="space-y-2 pt-2">
               <button
                 onClick={handleSetLiveAvatar}
-                className="w-full py-2.5 rounded-xl bg-[#8b7bff] hover:bg-[#7a68ff] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all shadow-[0_0_20px_rgba(139,123,255,0.4)]"
+                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all shadow-sm"
               >
-                <Sparkles className="w-4 h-4" />
-                <span>Apply as Live Portfolio Boot Figure</span>
+                <Sparkles className="w-4 h-4 text-amber-400" />
+                <span>Apply as Live Profile Photo</span>
               </button>
 
               <div className="grid grid-cols-2 gap-2">
                 <button
                   onClick={handleCopyBase64}
-                  className="py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white flex items-center justify-center gap-1.5 cursor-pointer text-[11px]"
+                  className="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 flex items-center justify-center gap-1.5 cursor-pointer text-[11px] font-medium"
                 >
-                  {copiedB64 ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedB64 ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedB64 ? 'Copied B64!' : 'Copy Base64'}</span>
                 </button>
 
                 <button
                   onClick={handleEncryptAndSave}
                   disabled={isProcessing}
-                  className="py-2 rounded-lg bg-white/10 hover:bg-white/15 text-white flex items-center justify-center gap-1.5 cursor-pointer text-[11px]"
+                  className="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 flex items-center justify-center gap-1.5 cursor-pointer text-[11px] font-medium"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   <span>Encrypt & Save Vault</span>
                 </button>
               </div>

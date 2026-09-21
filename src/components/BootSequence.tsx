@@ -187,15 +187,14 @@ export const BootSequence: React.FC<BootSequenceProps> = ({ figureSrc, onComplet
         </div>
       </div>
 
-      {/* Rising Center Avatar Figure with Rim Glow */}
+      {/* Center Profile Figure */}
       <div className="absolute inset-x-0 bottom-0 flex justify-center items-end pointer-events-none z-30">
         <img
           id="bootFigure"
           src={figureSrc}
           alt="Deepak DS"
-          className={`boot-figure max-h-[58vh] sm:max-h-[64vh] w-auto object-contain transition-all duration-1500 ${
-            figureRise ? 'figure-rise' : 'figure-initial'
-          }`}
+          referrerPolicy="no-referrer"
+          className="max-h-[56vh] sm:max-h-[62vh] w-auto object-contain rounded-2xl drop-shadow-[0_16px_50px_rgba(139,123,255,0.4)]"
         />
       </div>
 
