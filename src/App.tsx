@@ -100,6 +100,7 @@ function App() {
 
     <main>
       <section className="hero" id="home">
+        <div className="cinema-bars" aria-hidden="true"><span /><span /></div>
         <div className="hero-grid" />
         <div className="hero-copy">
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .7 }} className="availability"><span className="live-dot" /> OPEN TO SOFTWARE & AI/ML OPPORTUNITIES <span className="availability-year">2026</span></motion.div>
