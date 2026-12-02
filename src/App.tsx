@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowDown, ArrowUpRight, BrainCircuit, Code2, Github, Linkedin, Mail,
@@ -75,7 +75,7 @@ const reveal = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
 };
 
-function SectionHeading({ eyebrow, title, note }) {
+function SectionHeading({ eyebrow, title, note }: { eyebrow: string; title: ReactNode; note?: string }) {
   return <motion.div variants={reveal} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }} className="section-heading">
     <span className="eyebrow"><span className="eyebrow-dot" />{eyebrow}</span>
     <h2>{title}</h2>
